@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meal Duty Roster</title>
 <style>
+@font-face{font-family:laal;src:url("Laal-Regular.ttf") format("truetype")}
 :root{--bg:#f4f6f9;--ink:#1b2430;--line:#d5dbe3;--accent:#1f4e78;--card:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
@@ -14,7 +15,7 @@ h1{font-size:24px;margin:0 0 4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 label{display:block;font-size:14px;font-weight:bold;margin:10px 0 4px}
 input,textarea,select{width:100%;font:16px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-textarea{height:170px;resize:vertical}
+textarea{height:170px;resize:vertical;font:20px/1.4 laal,Arial,sans-serif}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .row4 small,.hint{font-size:13px;color:#5b6675}
@@ -26,11 +27,12 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 .pages{display:grid;gap:14px;container-type:inline-size}
 .page{--mm:calc(100cqw/210);position:relative;width:100%;aspect-ratio:210/297;background:#fff;box-shadow:0 2px 10px #0002;overflow:hidden}
 .page img{position:absolute;inset:0;width:100%;height:100%}
-.pc{font-family:laal,Arial,sans-serif;position:absolute;left:calc(var(--side)*var(--mm));right:calc(var(--side)*var(--mm));top:calc(var(--top)*var(--mm))}
+.pc{font-family:Arial,sans-serif;position:absolute;left:calc(var(--side)*var(--mm));right:calc(var(--side)*var(--mm));top:calc(var(--top)*var(--mm))}
 .pc h2{margin:0;text-align:center;font-size:calc(5.6*var(--mm));line-height:1.2}
 .pc .sub{text-align:center;font-size:calc(3.6*var(--mm));margin:calc(1*var(--mm)) 0 calc(3*var(--mm))}
 .pc table{width:100%;border-collapse:collapse;font-size:calc(3.4*var(--mm))}
 .pc th,.pc td{border:calc(.25*var(--mm)) solid #555;height:calc(var(--rh)*var(--mm));padding:0;text-align:center}
+.pc td{font-family:laal,Arial,sans-serif}
 .pc th{background:#1f4e78;color:#fff}
 .pc td:first-child,.pc th:first-child{width:12%}
 </style>
@@ -42,8 +44,8 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
    <h1>Meal Duty Roster</h1>
    <div class="hint">Paste service numbers, press Generate, then Download PDF (A4).</div>
 
-   <label for="nums">Service numbers (numbers only, one per line)</label>
-   <textarea id="nums" inputmode="numeric" placeholder="1001&#10;1002&#10;1003"></textarea>
+   <label for="nums">Service numbers (numbers only — press Enter for next line)</label>
+   <textarea id="nums" placeholder="1001&#10;1002&#10;1003"></textarea>
    <div class="hint" id="count">0 staff</div>
 
    <label>Staff per meal (blank = random)</label>
@@ -74,9 +76,7 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
    <div class="hint" id="tplinfo">No template — plain white page.</div>
    <div class="btns" style="margin-top:6px"><button id="tplclear" class="alt">Remove template</button></div>
 
-   <label for="fontf">Font file for "laal" (.ttf)</label>
-   <input id="fontf" type="file" accept=".ttf,font/ttf">
-   <div class="hint" id="fontinfo">No font file — using Arial/Helvetica.</div>
+   <div class="hint" id="fontinfo" style="margin-top:10px">Loading Laal font…</div>
 
    <label>Space to leave for your letterhead (mm)</label>
    <div class="row2">
@@ -104,17 +104,15 @@ let roster=null;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const staff=()=>[...new Set($("nums").value.match(/\d+/g)||[])];
-let font=store.get("font"); // base64 TTF
+const FONT_URL="Laal-Regular.ttf"; // same folder on GitHub Pages
+let font=null; // base64 TTF for the PDF
 function b64(buf){let s="",u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
-function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 async function useFont(){
-  if(!font)return;
-  try{const f=new FontFace("laal",unb64(font));await f.load();document.fonts.add(f);$("fontinfo").textContent="Font laal loaded.";}
-  catch(e){$("fontinfo").textContent="Could not read that font. Use a .ttf file.";font=null;store.set("font",null)}
+  try{const r=await fetch(FONT_URL);if(!r.ok)throw 0;font=b64(await r.arrayBuffer());$("fontinfo").textContent="Laal font loaded — numbers use Laal.";}
+  catch(e){font=null;$("fontinfo").textContent="Laal-Regular.ttf not found next to this page — numbers will use Helvetica.";}
 }
-function pdfFont(d,bold){
-  if(font){d.setFont("laal","normal")}else d.setFont("helvetica",bold?"bold":"normal");
-}
+function pdfFont(d,bold){d.setFont("helvetica",bold?"bold":"normal")}
+function numFont(d){font?d.setFont("laal","normal"):d.setFont("helvetica","normal")}
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -178,7 +176,7 @@ function downloadPDF(){
     for(let r=a;r<b;r++){
       [String(r+1),...roster.map(m=>m[r]||"")].forEach((v,i)=>{
         d.rect(xs[i],y,ws[i],L.rh);
-        if(v)d.text(String(v),xs[i]+ws[i]/2,y+L.rh/2,{align:"center",baseline:"middle"});
+        if(v){i?numFont(d):pdfFont(d,0);d.text(String(v),xs[i]+ws[i]/2,y+L.rh/2,{align:"center",baseline:"middle"})}
       });
       y+=L.rh;
     }
@@ -212,9 +210,9 @@ function upCount(){$("count").textContent=staff().length+" staff"}
 if(tpl)$("tplinfo").textContent="Saved template loaded.";
 $("gen").onclick=generate;
 $("pdf").onclick=downloadPDF;
-$("nums").addEventListener("beforeinput",e=>{if(e.data&&/[^\d\s]/.test(e.data))e.preventDefault()});
+$("nums").addEventListener("beforeinput",e=>{if(e.data&&/[^\d\s,]/.test(e.data))e.preventDefault()});
+$("nums").addEventListener("input",()=>{const t=$("nums"),v=t.value.replace(/[ ,;\t]+/g,"\n").replace(/[^\d\n]/g,"");if(v!==t.value){const p=t.selectionStart;t.value=v;t.setSelectionRange(p,p);store.set("nums",v);upCount()}});
 $("nums").addEventListener("paste",()=>setTimeout(()=>{$("nums").value=($("nums").value.match(/\d+/g)||[]).join("\n");store.set("nums",$("nums").value);upCount()},0));
-$("fontf").onchange=async e=>{const f=e.target.files[0];if(!f)return;font=b64(await f.arrayBuffer());store.set("font",font);await useFont();render()};
 useFont().then(render);
 $("tpl").onchange=e=>{const f=e.target.files[0];if(f)loadTemplate(f)};
 $("tplclear").onclick=()=>{tpl=null;store.set("tpl",null);$("tpl").value="";$("tplinfo").textContent="No template — plain white page.";render()};
