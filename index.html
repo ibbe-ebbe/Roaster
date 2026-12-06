@@ -83,21 +83,21 @@ button:disabled{opacity:.5}
 
   <div class="card">
    <label for="title" style="margin-top:0">Title (ސުރުޚީ)</label>
-   <input id="title" class="dv" value="ކެއުމުގެ ޑިއުޓީ ލިސްޓް">
+   <input id="title" class="dv" value="ހދ.ކުޅުދުއްފުށި ޕޮލިސްގައި ތިބި މުވައްޒަފުން ކެއި އަދަދުގެ ދުވަހު ލިސްޓް">
    <label for="sub">Second row (date etc.)</label>
    <input id="sub" class="dv">
    <label>Column headers</label>
    <div class="g2">
-    <div><small>1. Breakfast</small><input id="h0" class="dv" value="ނާސްތާ"></div>
+    <div><small>1. Breakfast</small><input id="h0" class="dv" value="ހެދުނު"></div>
     <div><small>2. Lunch</small><input id="h1" class="dv" value="މެންދުރު"></div>
-    <div><small>3. Evening tea</small><input id="h2" class="dv" value="ހަވީރު ސައި"></div>
+    <div><small>3. Evening</small><input id="h2" class="dv" value="ހަވީރު"></div>
     <div><small>4. Dinner</small><input id="h3" class="dv" value="ރޭގަނޑު"></div>
     <div style="grid-column:1/-1"><small>5. Midnight</small><input id="h4" class="dv" value="ދަންވަރު"></div>
    </div>
    <label>Footer</label>
    <div class="g2">
-    <div><small>Right</small><input id="fr" class="dv" value="ތައްޔާރުކުރި:"></div>
-    <div><small>Left</small><input id="fl" class="dv" value="ޗެކްކުރި:"></div>
+    <div><small>Right</small><input id="fr" class="dv" value="ސްޓޭޝަންގެ ފަރާތުން: ސީނިއަރ ސާޖަންޓު އަޙްމަދު ނަސީމް މުޙައްމަދު (ސނ: 3452)"></div>
+    <div><small>Left</small><input id="fl" class="dv" value="ކޮންޓެކްޓަރގެ ފަރާތުން: ޝަޒްމާ މުޙައްމަދު"></div>
    </div>
    <div class="hint" id="fontinfo" style="margin-top:10px"></div>
   </div>
@@ -124,11 +124,19 @@ function generate(){
   all=staff();$("msg").textContent="";
   if(!all.length){$("msg").textContent="Enter service numbers first."}
   const mn=Math.max(1,Math.min(num("minr",5),all.length));
+  const done=[];
   roster=[0,1,2,3,4].map(i=>{
     if(i===4&&!$("mid").checked)return [];
     const c=$("c"+i).value.trim();
     const n=!all.length?0:c===""?rint(mn,all.length):Math.max(0,Math.min(parseInt(c)||0,all.length));
-    return shuffle(all).slice(0,n);
+    // try many shuffles; keep the one where nobody is on the same row as in an earlier meal
+    let best=null,bc=1e9;
+    for(let t=0;t<500&&bc>0;t++){
+      const cand=shuffle(all).slice(0,n);
+      let c=0;cand.forEach((x,k)=>{for(const prev of done)if(prev[k]===x)c++});
+      if(c<bc){bc=c;best=cand}
+    }
+    done.push(best);return best;
   });
   render();
 }
@@ -184,14 +192,15 @@ async function downloadPDF(){
   b.disabled=false;b.textContent="Download PDF";
 }
 
-FIELDS.forEach(id=>{const v=store.get(id);if(v!=null)$(id).value=v;
+const newHdr=store.get("hv")!=="6";store.set("hv","6");
+FIELDS.forEach(id=>{const v=store.get(id);if(v!=null&&!(newHdr&&/^(h\d|title|fr|fl)$/.test(id)))$(id).value=v;if(newHdr&&/^(h\d|title|fr|fl)$/.test(id))store.set(id,$(id).value);
   $(id).addEventListener("input",()=>{store.set(id,$(id).value);if(id==="nums")upCount();else if(/^[ch]\d|minr/.test(id)===false||/^h/.test(id))render()})});
 $("nums").addEventListener("beforeinput",e=>{if(e.data&&/[^\d\s,]/.test(e.data))e.preventDefault()});
 $("nums").addEventListener("input",()=>{const t=$("nums"),v=t.value.replace(/[ ,;\t]+/g,"\n").replace(/[^\d\n]/g,"");if(v!==t.value){const p=t.selectionStart;t.value=v;t.setSelectionRange(p,p);store.set("nums",v)}upCount()});
 function upCount(){$("count").textContent=staff().length+" staff"+(staff().length>PER?" ("+Math.ceil(staff().length/PER)+" pages)":"")}
 {const m=store.get("mid");$("mid").checked=m==="1";$("mid").onchange=()=>{store.set("mid",$("mid").checked?"1":"0");generate()}}
 $("gen").onclick=generate;$("pdf").onclick=downloadPDF;$("prt").onclick=()=>window.print();
-Promise.all([document.fonts.load('14px laal','0123'),document.fonts.load('14px afaruma','ހ')]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
+Promise.all([document.fonts.load('14px laal','0123').catch(()=>[]),document.fonts.load('14px afaruma','ހ').catch(()=>[])]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
 upCount();render();
 }
 </script>
