@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thaana:wght@400;700&display=swap">
 <style>
 @font-face{font-family:laal;src:url("Laal-Regular.ttf") format("truetype")}
-:root{--bg:#eef1f5;--ink:#1b2430;--line:#cfd6df;--accent:#1f4e78;--dv:"MV Faseyha","Faruma","Noto Sans Thaana",sans-serif}
+@font-face{font-family:afaruma;src:url("A_Faruma.ttf") format("truetype")}
+:root{--bg:#eef1f5;--ink:#1b2430;--line:#cfd6df;--accent:#1f4e78;--dv:afaruma,"Faruma","Noto Sans Thaana",sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
 .wrap{max-width:1200px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,360px) minmax(0,1fr)}
@@ -17,7 +18,7 @@ h1{font-size:22px;margin:0}
 label{display:block;font-size:14px;font-weight:bold;margin:10px 0 4px}
 input,textarea{width:100%;font:16px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:#fff}
 .dv{font-family:var(--dv);direction:rtl}
-textarea{height:170px;resize:vertical;font:20px/1.4 laal,Arial,sans-serif}
+textarea{height:170px;resize:vertical;font:20px/1.4 laal,Arial,sans-serif;color:#00008b}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 small,.hint{font-size:13px;color:#5b6675}
@@ -36,7 +37,7 @@ button:disabled{opacity:.5}
 .sheet .title td{height:40px;border:2px solid #000;font:bold 18px var(--dv);direction:rtl}
 .sheet .blank td{height:28px;border-left:2px solid #000;border-right:2px solid #000;font:15px var(--dv);direction:rtl}
 .sheet .hdr th{height:28px;font:bold 14px var(--dv);border-top:2px solid #000;border-bottom:2px solid #000}
-.sheet td.n{font:14px laal,Arial,sans-serif;height:26px}
+.sheet td.n{font:14px laal,Arial,sans-serif;height:26px;color:#00008b}
 .sheet td.no{font:12px Arial,sans-serif;color:#000}
 .sheet .gl{border-left:2px solid #000}
 .sheet .gr{border-right:2px solid #000}
@@ -190,7 +191,7 @@ $("nums").addEventListener("input",()=>{const t=$("nums"),v=t.value.replace(/[ ,
 function upCount(){$("count").textContent=staff().length+" staff"+(staff().length>PER?" ("+Math.ceil(staff().length/PER)+" pages)":"")}
 {const m=store.get("mid");$("mid").checked=m==="1";$("mid").onchange=()=>{store.set("mid",$("mid").checked?"1":"0");generate()}}
 $("gen").onclick=generate;$("pdf").onclick=downloadPDF;$("prt").onclick=()=>window.print();
-document.fonts.load('14px laal','0123').then(f=>{$("fontinfo").textContent=f.length?"Laal font loaded.":"Laal-Regular.ttf not found next to this page.";});
+Promise.all([document.fonts.load('14px laal','0123'),document.fonts.load('14px afaruma','ހ')]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
 upCount();render();
 }
 </script>
