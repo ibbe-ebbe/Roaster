@@ -95,8 +95,12 @@ button:disabled{opacity:.5}
     <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f2" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal2;color:#00008b">1234</span></label>
     <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f3" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal3;color:#00008b">1234</span></label>
    </div>
-   <label for="fs">Number size: <span id="fsv">14</span></label>
-   <input id="fs" type="range" min="10" max="24" step="1" value="14" style="padding:0;height:32px;border:0">
+   <label>Number size for each font</label>
+   <div style="display:grid;grid-template-columns:auto 1fr 2.5em;gap:4px 10px;align-items:center">
+    <span style="font:18px laal;color:#00008b">Laal 1</span><input id="fs1" type="range" min="10" max="24" value="14" style="padding:0;height:32px;border:0"><b id="fsv1">14</b>
+    <span style="font:18px laal2;color:#00008b">Laal 2</span><input id="fs2" type="range" min="10" max="24" value="14" style="padding:0;height:32px;border:0"><b id="fsv2">14</b>
+    <span style="font:18px laal3;color:#00008b">Laal 3</span><input id="fs3" type="range" min="10" max="24" value="14" style="padding:0;height:32px;border:0"><b id="fsv3">14</b>
+   </div>
    <label for="minr">Random minimum</label>
    <input id="minr" type="number" min="1" value="5">
 
@@ -176,7 +180,7 @@ function generate(){
 }
 
 function sheetHTML(p){
-  const off=p*PER,v=(m,k)=>{const x=roster[m][off+k];return x?'<span style="font-family:'+fm[m][off+k]+',Arial">'+esc(x)+"</span>":""};
+  const off=p*PER,v=(m,k)=>{const x=roster[m][off+k];return x?'<span style="font-family:'+fm[m][off+k]+',Arial;font-size:var(--fs'+(FONTS.indexOf(fm[m][off+k])+1)+',14px)">'+esc(x)+"</span>":""};
   // left→right: Breakfast [no,1-35,no,36-70] | Lunch | Tea | Dinner | Midnight (each: 1-35 | 36-70)
   let cg='<colgroup><col style="width:4%"><col style="width:11%"><col style="width:4%"><col style="width:11%">'+'<col style="width:8.75%">'.repeat(8)+'</colgroup>';
   let h='<table>'+cg+
@@ -236,7 +240,7 @@ function upCount(){$("count").textContent=staff().length+" staff"+(staff().lengt
 try{localStorage.removeItem("mr2_nums")}catch(e){}
 $("clr").onclick=()=>{$("nums").value="";all=[];roster=[[],[],[],[],[]];$("msg").textContent="";upCount();render();$("nums").focus()};
 ["f1","f2","f3"].forEach(id=>{const v=store.get(id);if(v!=null)$(id).checked=v==="1";$(id).onchange=()=>{store.set(id,$(id).checked?"1":"0");pickFonts();render()}});
-{const v=store.get("fs");if(v)$("fs").value=v;const ap=()=>{$("fsv").textContent=$("fs").value;$("pages").style.setProperty("--nfs",$("fs").value+"px")};ap();$("fs").oninput=()=>{store.set("fs",$("fs").value);ap()}}
+[1,2,3].forEach(n=>{const id="fs"+n,v=store.get(id)||store.get("fs");if(v)$(id).value=v;const ap=()=>{$("fsv"+n).textContent=$(id).value;$("pages").style.setProperty("--fs"+n,$(id).value+"px")};ap();$(id).oninput=()=>{store.set(id,$(id).value);ap()}});
 $("gen").onclick=generate;$("pdf").onclick=downloadPDF;
 Promise.all([document.fonts.load('14px laal','0123').catch(()=>[]),document.fonts.load('14px afaruma','ހ').catch(()=>[])]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
 upCount();render();
