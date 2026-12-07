@@ -26,7 +26,7 @@ h1{font-size:22px;margin:0}
 label{display:block;font-size:14px;font-weight:bold;margin:10px 0 4px}
 input,textarea{width:100%;font:16px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:#fff}
 .dv{font-family:var(--dv);direction:rtl}
-textarea{height:170px;resize:vertical;font:20px/1.4 laal,Arial,sans-serif;color:#00008b}
+textarea{height:170px;resize:vertical;font:16px/1.5 Arial,sans-serif}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 small,.hint{font-size:13px;color:#5b6675}
@@ -101,7 +101,6 @@ button:disabled{opacity:.5}
    <div class="btns">
     <button id="gen">Generate</button>
     <button id="pdf" class="alt">Download PDF</button>
-    <button id="prt" class="alt">Print</button>
    </div>
    <div class="msg" id="msg"></div>
    <div class="note">No data is stored or sent. Service numbers stay only on this page and are gone when you close or clear it. The PDF is made on your phone/PC.</div>
@@ -235,7 +234,7 @@ function upCount(){$("count").textContent=staff().length+" staff"+(staff().lengt
 try{localStorage.removeItem("mr2_nums")}catch(e){}
 $("clr").onclick=()=>{$("nums").value="";all=[];roster=[[],[],[],[],[]];$("msg").textContent="";upCount();render();$("nums").focus()};
 ["f1","f2","f3"].forEach(id=>{const v=store.get(id);if(v!=null)$(id).checked=v==="1";$(id).onchange=()=>{store.set(id,$(id).checked?"1":"0");pickFonts();render()}});
-$("gen").onclick=generate;$("pdf").onclick=downloadPDF;$("prt").onclick=()=>window.print();
+$("gen").onclick=generate;$("pdf").onclick=downloadPDF;
 Promise.all([document.fonts.load('14px laal','0123').catch(()=>[]),document.fonts.load('14px afaruma','ހ').catch(()=>[])]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
 upCount();render();
 }
