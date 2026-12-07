@@ -45,7 +45,7 @@ button:disabled{opacity:.5}
 .sheet .title td{height:40px;border:2px solid #000;font:bold 18px var(--dv);direction:rtl}
 .sheet .blank td{height:28px;border-left:2px solid #000;border-right:2px solid #000;font:15px var(--dv);direction:rtl}
 .sheet .hdr th{height:28px;font:bold 14px var(--dv);border-top:2px solid #000;border-bottom:2px solid #000}
-.sheet td.n{font:14px laal,Arial,sans-serif;height:26px;color:#00008b}
+.sheet td.n{font:var(--nfs,14px)/1 laal,Arial,sans-serif;height:26px;color:#00008b}
 .sheet td.no{font:12px Arial,sans-serif;color:#000}
 .sheet .gl{border-left:2px solid #000}
 .sheet .gr{border-right:2px solid #000}
@@ -95,6 +95,8 @@ button:disabled{opacity:.5}
     <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f2" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal2;color:#00008b">1234</span></label>
     <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f3" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal3;color:#00008b">1234</span></label>
    </div>
+   <label for="fs">Number size: <span id="fsv">14</span></label>
+   <input id="fs" type="range" min="10" max="24" step="1" value="14" style="padding:0;height:32px;border:0">
    <label for="minr">Random minimum</label>
    <input id="minr" type="number" min="1" value="5">
 
@@ -234,6 +236,7 @@ function upCount(){$("count").textContent=staff().length+" staff"+(staff().lengt
 try{localStorage.removeItem("mr2_nums")}catch(e){}
 $("clr").onclick=()=>{$("nums").value="";all=[];roster=[[],[],[],[],[]];$("msg").textContent="";upCount();render();$("nums").focus()};
 ["f1","f2","f3"].forEach(id=>{const v=store.get(id);if(v!=null)$(id).checked=v==="1";$(id).onchange=()=>{store.set(id,$(id).checked?"1":"0");pickFonts();render()}});
+{const v=store.get("fs");if(v)$("fs").value=v;const ap=()=>{$("fsv").textContent=$("fs").value;$("pages").style.setProperty("--nfs",$("fs").value+"px")};ap();$("fs").oninput=()=>{store.set("fs",$("fs").value);ap()}}
 $("gen").onclick=generate;$("pdf").onclick=downloadPDF;
 Promise.all([document.fonts.load('14px laal','0123').catch(()=>[]),document.fonts.load('14px afaruma','ހ').catch(()=>[])]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
 upCount();render();
