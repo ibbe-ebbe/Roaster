@@ -95,8 +95,10 @@ button:disabled{opacity:.5}
     <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f2" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal2;color:#00008b">1234</span></label>
     <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f3" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal3;color:#00008b">1234</span></label>
    </div>
-   <label for="minr">Random minimum</label>
-   <input id="minr" type="number" min="1" value="5">
+   <div class="g2">
+    <div><label for="minr">Random minimum</label><input id="minr" type="number" min="1" value="5"></div>
+    <div><label for="nsh">Number of sheets</label><input id="nsh" type="number" min="1" max="100" value="1"></div>
+   </div>
 
    <div class="btns">
     <button id="gen">Generate</button>
@@ -138,22 +140,32 @@ button:disabled{opacity:.5}
 {
 const ROWS=35,PER=70,$=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem("mr2_"+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem("mr2_"+k,v)}catch(e){}}};
-const FIELDS=["c0","c1","c2","c3","c4","minr","title","sub","h0","h1","h2","h3","h4","fr","fl"];
+const FIELDS=["c0","c1","c2","c3","c4","minr","nsh","title","sub","h0","h1","h2","h3","h4","fr","fl"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const staff=()=>[...new Set($("nums").value.match(/\d+/g)||[])];
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let all=[],roster=[[],[],[],[],[]],fm=[[],[],[],[],[]];
+let all=[],roster=[[],[],[],[],[]],fm=[[],[],[],[],[]],S=[];
 const FONTS=["laal","laal2","laal3"];
 function pickFonts(){
   let on=FONTS.filter((f,i)=>$("f"+(i+1)).checked);if(!on.length)on=["laal"];
   fm=roster.map(list=>list.map(()=>on[Math.floor(Math.random()*on.length)]));
 }
+function repickAll(){S.forEach(x=>{roster=x.roster;pickFonts();x.fm=fm})}
 
 function generate(){
-  all=staff();$("msg").textContent="";
-  if(!all.length){$("msg").textContent="Enter service numbers first."}
+  all=staff();$("msg").textContent="";S=[];
+  if(!all.length){$("msg").textContent="Enter service numbers first.";render();return}
+  const ns=Math.max(1,Math.min(100,parseInt($("nsh").value)||1)),seen=new Set();
+  for(let i=0;i<ns;i++){
+    let r,key,t=0;
+    do{r=makeRoster();key=JSON.stringify(r)}while(seen.has(key)&&++t<200);
+    seen.add(key);roster=r;pickFonts();S.push({roster:r,fm});
+  }
+  render();
+}
+function makeRoster(){
   const mn=Math.max(1,Math.min(num("minr",5),all.length));
   const done=[];
   roster=[0,1,2,3,4].map(i=>{
@@ -169,8 +181,7 @@ function generate(){
     }
     done.push(best);return best;
   });
-  pickFonts();
-  render();
+  return roster;
 }
 
 function sheetHTML(p){
@@ -192,8 +203,10 @@ function sheetHTML(p){
 }
 
 function render(){
-  const pages=Math.max(1,Math.ceil(all.length/PER));
-  $("pages").innerHTML=Array.from({length:pages},(_,p)=>'<div class="holder"><div class="sheet">'+sheetHTML(p)+'</div></div>').join("");
+  const pages=Math.max(1,Math.ceil(all.length/PER)),list=S.length?S:[{roster:[[],[],[],[],[]],fm:[[],[],[],[],[]]}];
+  let h="";
+  list.forEach(x=>{roster=x.roster;fm=x.fm;for(let p=0;p<pages;p++)h+='<div class="holder"><div class="sheet">'+sheetHTML(p)+'</div></div>'});
+  $("pages").innerHTML=h;
   fit();
 }
 function fit(){
@@ -213,6 +226,7 @@ async function downloadPDF(){
     const {jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"});
     const sheets=[...document.querySelectorAll(".sheet")];
     for(let i=0;i<sheets.length;i++){
+      b.textContent="Making PDF "+(i+1)+"/"+sheets.length+"…";
       const s=sheets[i],t=s.style.transform;s.style.transform="none";
       const c=await html2canvas(s,{scale:3,backgroundColor:"#fff",width:794,height:1123,windowWidth:794});
       s.style.transform=t;
@@ -232,8 +246,8 @@ $("nums").addEventListener("input",()=>{const t=$("nums"),v=t.value.replace(/[ ,
 function upCount(){$("count").textContent=staff().length+" staff"+(staff().length>PER?" ("+Math.ceil(staff().length/PER)+" pages)":"")}
 {const m=store.get("mid");$("mid").checked=m==="1";$("mid").onchange=()=>{store.set("mid",$("mid").checked?"1":"0");generate()}}
 try{localStorage.removeItem("mr2_nums")}catch(e){}
-$("clr").onclick=()=>{$("nums").value="";all=[];roster=[[],[],[],[],[]];$("msg").textContent="";upCount();render();$("nums").focus()};
-["f1","f2","f3"].forEach(id=>{const v=store.get(id);if(v!=null)$(id).checked=v==="1";$(id).onchange=()=>{store.set(id,$(id).checked?"1":"0");pickFonts();render()}});
+$("clr").onclick=()=>{$("nums").value="";all=[];S=[];$("msg").textContent="";upCount();render();$("nums").focus()};
+["f1","f2","f3"].forEach(id=>{const v=store.get(id);if(v!=null)$(id).checked=v==="1";$(id).onchange=()=>{store.set(id,$(id).checked?"1":"0");repickAll();render()}});
 $("pages").style.cssText+=";--fs1:22px;--fs2:18px;--fs3:18px";
 $("gen").onclick=generate;$("pdf").onclick=downloadPDF;
 Promise.all([document.fonts.load('14px laal','0123').catch(()=>[]),document.fonts.load('14px afaruma','ހ').catch(()=>[])]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
