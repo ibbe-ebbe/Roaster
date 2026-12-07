@@ -3,16 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meal Duty Roster</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thaana:wght@400;700&display=swap">
+<title>Meal Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thaana:wght@400;700&family=Oswald:wght@600&display=swap">
 <style>
 @font-face{font-family:laal;src:url("Laal-Regular.ttf") format("truetype")}
 @font-face{font-family:afaruma;src:url("A_Faruma.ttf") format("truetype")}
-:root{--bg:#eef1f5;--ink:#1b2430;--line:#cfd6df;--accent:#1f4e78;--dv:afaruma,"Faruma","Noto Sans Thaana",sans-serif}
+:root{--bg:#eef1f5;--ink:#1b2430;--line:#cfd6df;--accent:#1f4e78;--char:#2b2622;--org:#d67d35;--dv:afaruma,"Faruma","Noto Sans Thaana",sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
 .wrap{max-width:1200px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.brand{background:var(--char);color:#fbf6f0;border-radius:10px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--org)}
+.brand svg{width:58px;height:auto;flex:none;background:#fbf6f0;border-radius:8px;padding:6px}
+.brand h1{font:600 28px/1.1 Oswald,Arial Narrow,sans-serif;margin:0}
+.brand .co{font:600 16px/1.2 Oswald,Arial Narrow,sans-serif;opacity:.9;margin-top:4px}
+.note{font-size:13px;background:#eaf3ea;border:1px solid #b9d8b9;color:#22502a;border-radius:8px;padding:8px 10px;margin-top:12px}
+details.card>summary{font-weight:bold;cursor:pointer;min-height:28px;list-style-position:inside}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
 h1{font-size:22px;margin:0}
 label{display:block;font-size:14px;font-weight:bold;margin:10px 0 4px}
@@ -54,12 +60,23 @@ button:disabled{opacity:.5}
 <body>
 <div class="wrap">
  <div>
+  <div class="brand">
+   <svg viewBox="80 35 1010 780" role="img" aria-label="Fast Construction logo">
+    <polygon fill="#d67d35" points="85,310 395,130 395,598 930,598 690,810 85,810"/>
+    <polygon fill="#211d1a" points="422,180 665,40 665,400 1085,400 895,572 422,572"/>
+    <circle fill="#0c0c0c" cx="828" cy="240" r="135"/>
+   </svg>
+   <div><h1>Meal Tracker</h1>
+   <div class="co">Fast Construction &amp; Trading Company Pvt. Ltd.</div></div>
+  </div>
   <div class="card">
-   <h1>Meal Duty Roster</h1>
    <div class="hint">Paste service numbers → Generate → Download PDF</div>
    <label for="nums">Service numbers (Enter for next line)</label>
    <textarea id="nums" placeholder="1001&#10;1002&#10;1003"></textarea>
-   <div class="hint" id="count">0 staff</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px">
+    <span class="hint" id="count">0 staff</span>
+    <button id="clr" class="alt" type="button">Clear numbers</button>
+   </div>
 
    <label>Staff per meal (blank = random)</label>
    <div class="g4" style="grid-template-columns:repeat(5,minmax(0,1fr))">
@@ -79,10 +96,12 @@ button:disabled{opacity:.5}
     <button id="prt" class="alt">Print</button>
    </div>
    <div class="msg" id="msg"></div>
+   <div class="note">No data is stored or sent. Service numbers stay only on this page and are gone when you close or clear it. The PDF is made on your phone/PC.</div>
   </div>
 
-  <div class="card">
-   <label for="title" style="margin-top:0">Title (ސުރުޚީ)</label>
+  <details class="card">
+   <summary>Page titles &amp; footer (tap to edit)</summary>
+   <label for="title">Title (ސުރުޚީ)</label>
    <input id="title" class="dv" value="ހދ.ކުޅުދުއްފުށި ޕޮލިސްގައި ތިބި މުވައްޒަފުން ކެއި އަދަދުގެ ދުވަހު ލިސްޓް">
    <label for="sub">Second row (date etc.)</label>
    <input id="sub" class="dv">
@@ -100,7 +119,7 @@ button:disabled{opacity:.5}
     <div><small>Left</small><input id="fl" class="dv" value="ކޮންޓެކްޓަރގެ ފަރާތުން: ޝަޒްމާ މުޙައްމަދު"></div>
    </div>
    <div class="hint" id="fontinfo" style="margin-top:10px"></div>
-  </div>
+  </details>
  </div>
 
  <div class="pages" id="pages"></div>
@@ -112,7 +131,7 @@ button:disabled{opacity:.5}
 {
 const ROWS=35,PER=70,$=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem("mr2_"+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem("mr2_"+k,v)}catch(e){}}};
-const FIELDS=["nums","c0","c1","c2","c3","c4","minr","title","sub","h0","h1","h2","h3","h4","fr","fl"];
+const FIELDS=["c0","c1","c2","c3","c4","minr","title","sub","h0","h1","h2","h3","h4","fr","fl"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const staff=()=>[...new Set($("nums").value.match(/\d+/g)||[])];
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
@@ -196,9 +215,11 @@ const newHdr=store.get("hv")!=="6";store.set("hv","6");
 FIELDS.forEach(id=>{const v=store.get(id);if(v!=null&&!(newHdr&&/^(h\d|title|fr|fl)$/.test(id)))$(id).value=v;if(newHdr&&/^(h\d|title|fr|fl)$/.test(id))store.set(id,$(id).value);
   $(id).addEventListener("input",()=>{store.set(id,$(id).value);if(id==="nums")upCount();else if(/^[ch]\d|minr/.test(id)===false||/^h/.test(id))render()})});
 $("nums").addEventListener("beforeinput",e=>{if(e.data&&/[^\d\s,]/.test(e.data))e.preventDefault()});
-$("nums").addEventListener("input",()=>{const t=$("nums"),v=t.value.replace(/[ ,;\t]+/g,"\n").replace(/[^\d\n]/g,"");if(v!==t.value){const p=t.selectionStart;t.value=v;t.setSelectionRange(p,p);store.set("nums",v)}upCount()});
+$("nums").addEventListener("input",()=>{const t=$("nums"),v=t.value.replace(/[ ,;\t]+/g,"\n").replace(/[^\d\n]/g,"");if(v!==t.value){const p=t.selectionStart;t.value=v;t.setSelectionRange(p,p)}upCount()});
 function upCount(){$("count").textContent=staff().length+" staff"+(staff().length>PER?" ("+Math.ceil(staff().length/PER)+" pages)":"")}
 {const m=store.get("mid");$("mid").checked=m==="1";$("mid").onchange=()=>{store.set("mid",$("mid").checked?"1":"0");generate()}}
+try{localStorage.removeItem("mr2_nums")}catch(e){}
+$("clr").onclick=()=>{$("nums").value="";all=[];roster=[[],[],[],[],[]];$("msg").textContent="";upCount();render();$("nums").focus()};
 $("gen").onclick=generate;$("pdf").onclick=downloadPDF;$("prt").onclick=()=>window.print();
 Promise.all([document.fonts.load('14px laal','0123').catch(()=>[]),document.fonts.load('14px afaruma','ހ').catch(()=>[])]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
 upCount();render();
