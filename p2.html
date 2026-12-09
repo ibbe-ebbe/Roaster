@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="dv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meal Tracker - 2 Days</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thaana:wght@400;700&family=Oswald:wght@600&display=swap">
+<style>
+@font-face{font-family:laal;src:url("Laal-Regular.ttf") format("truetype")}
+@font-face{font-family:laal2;src:url("Laal2-Regular.ttf") format("truetype")}
+@font-face{font-family:laal3;src:url("Laal3-Regular.ttf") format("truetype")}
+@font-face{font-family:afaruma;src:url("A_Faruma.ttf") format("truetype")}
+:root{--bg:#eef1f5;--ink:#1b2430;--line:#cfd6df;--accent:#1f4e78;--char:#2b2622;--org:#d67d35;--dv:afaruma,"Faruma","Noto Sans Thaana",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.brand{background:var(--char);color:#fbf6f0;border-radius:10px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--org)}
+.brand svg{width:58px;height:auto;flex:none;background:#fbf6f0;border-radius:8px;padding:6px}
+.brand h1{font:600 28px/1.1 Oswald,Arial Narrow,sans-serif;margin:0}
+.brand .co{font:600 16px/1.2 Oswald,Arial Narrow,sans-serif;opacity:.9;margin-top:4px}
+.note{font-size:13px;background:#eaf3ea;border:1px solid #b9d8b9;color:#22502a;border-radius:8px;padding:8px 10px;margin-top:12px}
+details.card>summary{font-weight:bold;cursor:pointer;min-height:28px;list-style-position:inside}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+h1{font-size:22px;margin:0}
+label{display:block;font-size:14px;font-weight:bold;margin:10px 0 4px}
+input,textarea{width:100%;font:16px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:#fff}
+.dv{font-family:var(--dv);direction:rtl}
+textarea{height:170px;resize:vertical;font:16px/1.5 Arial,sans-serif}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+small,.hint{font-size:13px;color:#5b6675}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:bold 16px Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button:disabled{opacity:.5}
+.msg{font-size:14px;margin-top:8px;color:#a33}
+
+/* ---- A4 sheet: 794 x 1123 px (= 210 x 297 mm at 96dpi) ---- */
+.pages{display:grid;gap:14px}
+.holder{position:relative;width:100%;overflow:hidden}
+.sheet{position:absolute;left:0;top:0;width:794px;height:1123px;background:#fff;transform-origin:0 0;box-shadow:0 2px 10px #0002;padding:40px 40px 0;color:#000}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet td,.sheet th{border:1px solid #9a9a9a;padding:0;text-align:center;overflow:hidden;white-space:nowrap}
+.sheet .title td{height:40px;border:2px solid #000;font:bold 18px var(--dv);direction:rtl}
+.sheet .blank td{height:28px;border-left:2px solid #000;border-right:2px solid #000;font:15px var(--dv);direction:rtl}
+.sheet .hdr th{height:28px;font:bold 14px var(--dv);border-top:2px solid #000;border-bottom:2px solid #000}
+.sheet td.n{font:var(--nfs,14px)/1 laal,Arial,sans-serif;height:26px;color:#00008b}
+.sheet td.no{font:12px Arial,sans-serif;color:#000;border-left:2px solid #000;border-right:2px solid #000}
+.sheet .gl{border-left:2px solid #000}
+.sheet .gr{border-right:2px solid #000}
+.sheet tr:last-child td{border-bottom:2px solid #000}
+.sheet td,.sheet th{border-color:#000}
+.sheet td.n{height:21px}
+.sheet{padding-top:28px}
+.foot .sig{margin-top:10px}
+.sheet td.no{text-align:right;padding-right:4px}
+.sheet .day td{height:26px;font:bold 14px var(--dv);direction:rtl;border-top:2px solid #000;border-bottom:1px solid #000}
+.foot{display:flex;justify-content:space-between;margin-top:14px;font:13px/1.7 var(--dv);direction:rtl;padding:0 6px}
+.foot div{text-align:right}.foot .sig{margin-top:18px}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}.wrap>div:first-child{display:none}.wrap{display:block;padding:0;max-width:none}
+  .pages{gap:0}.holder{height:auto!important;overflow:visible;page-break-after:always}
+  .sheet{position:relative;transform:none!important;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div>
+  <div class="brand">
+   <svg viewBox="80 35 1010 780" role="img" aria-label="Fast Construction logo">
+    <polygon fill="#d67d35" points="85,310 395,130 395,598 930,598 690,810 85,810"/>
+    <polygon fill="#211d1a" points="422,180 665,40 665,400 1085,400 895,572 422,572"/>
+    <circle fill="#0c0c0c" cx="828" cy="240" r="135"/>
+   </svg>
+   <div><h1>Meal Tracker</h1>
+   <div class="co">Fast Construction &amp; Trading Company Pvt. Ltd.</div></div>
+  </div>
+  <div class="card">
+   <div class="hint">Paste service numbers → Generate → Download PDF</div>
+   <label for="nums">Service numbers (Enter for next line)</label>
+   <textarea id="nums" placeholder="1001&#10;1002&#10;1003"></textarea>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px">
+    <span class="hint" id="count">0 staff</span>
+    <button id="clr" class="alt" type="button">Clear numbers</button>
+   </div>
+
+   <label>Staff per meal (blank = random)</label>
+   <div class="g4" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <div><small>Breakfast</small><input id="c0" type="number" min="0"></div>
+    <div><small>Lunch</small><input id="c1" type="number" min="0"></div>
+    <div><small>Tea</small><input id="c2" type="number" min="0"></div>
+    <div><small>Dinner</small><input id="c3" type="number" min="0"></div>
+    <div><small>Midnight</small><input id="c4" type="number" min="0"></div>
+   </div>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input id="mid" type="checkbox" style="width:22px;height:22px"> Include Midnight</label>
+   <label>Number fonts (ticked fonts are mixed randomly)</label>
+   <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f1" type="checkbox" checked style="width:22px;height:22px"> <span style="font:20px laal;color:#00008b">1234</span></label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f2" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal2;color:#00008b">1234</span></label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0"><input id="f3" type="checkbox" style="width:22px;height:22px"> <span style="font:20px laal3;color:#00008b">1234</span></label>
+   </div>
+   <div class="g2">
+    <div><label for="minr">Random minimum</label><input id="minr" type="number" min="1" value="5"></div>
+    <div><label for="nsh">Number of sheets</label><input id="nsh" type="number" min="1" max="100" value="1"></div>
+   </div>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input id="sdon" type="checkbox" checked style="width:22px;height:22px"> Show dates</label>
+   <div id="sdbox"><label for="sd">First date (sheet 1 = this day + next day)</label>
+   <input id="sd" type="date"></div>
+
+
+   <div class="btns">
+    <button id="gen">Generate</button>
+    <button id="pdf" class="alt">Download PDF</button>
+   </div>
+   <div class="msg" id="msg"></div>
+   <div class="note">No data is stored or sent. Service numbers stay only on this page and are gone when you close or clear it. The PDF is made on your phone/PC.</div>
+  </div>
+
+  <details class="card">
+   <summary>Page titles &amp; footer (tap to edit)</summary>
+   <label for="title">Title (ސުރުޚީ)</label>
+   <input id="title" class="dv" value="ގދ.ވިލިނގިލި ޕޮލިސް ސްޓޭޝަންގައި ތިބި މުވައްޒަފުން ކެއި އަދަދުގެ ތަފްސީލް -">
+   <label for="sub">Second row (date etc.)</label>
+   <input id="sub" class="dv">
+   <label>Column headers</label>
+   <div class="g2">
+    <div><small>1. Breakfast</small><input id="h0" class="dv" value="ހެދުނު"></div>
+    <div><small>2. Lunch</small><input id="h1" class="dv" value="މެންދުރު"></div>
+    <div><small>3. Evening</small><input id="h2" class="dv" value="ހަވީރު"></div>
+    <div><small>4. Dinner</small><input id="h3" class="dv" value="ރޭގަނޑު"></div>
+    <div style="grid-column:1/-1"><small>5. Midnight</small><input id="h4" class="dv" value="ދަންވަރު"></div>
+   </div>
+   <label>Footer</label>
+   <div class="g2">
+    <div><small>Right</small><input id="fr" class="dv" value="ޕޮލިސް ސްޓޭޝަން އިން ޗެކުކުރީ : ސަބް އިނިސްޕެކްޓާރ އޮފް ޕޮލިސް މުޙައްމަދު ނަޢުޝާދު (ސރ: 2578)"></div>
+    <div><small>Left</small><input id="fl" class="dv" value="ކޮންޓެކްޓަރގެ ފަރާތުން ޗެކުކުރީ: ޝަޒްމާ މުޙައްމަދު"></div>
+   </div>
+   <div class="hint" id="fontinfo" style="margin-top:10px"></div>
+  </details>
+ </div>
+
+ <div class="pages" id="pages"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const ROWS=40,PER=40,$=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem("mr2d_"+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem("mr2d_"+k,v)}catch(e){}}};
+const FIELDS=["c0","c1","c2","c3","c4","minr","nsh","title","sub","h0","h1","h2","h3","h4","fr","fl"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const staff=()=>[...new Set($("nums").value.match(/\d+/g)||[])];
+const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let all=[],roster=[[],[],[],[],[]],fm=[[],[],[],[],[]],S=[];
+const FONTS=["laal","laal2","laal3"];
+function pickFonts(){
+  let on=FONTS.filter((f,i)=>$("f"+(i+1)).checked);if(!on.length)on=["laal"];
+  fm=roster.map(list=>list.map(()=>on[Math.floor(Math.random()*on.length)]));
+}
+function repickAll(){S.forEach(x=>x.days.forEach(d=>{roster=d.roster;pickFonts();d.fm=fm}))}
+
+function generate(){
+  all=staff();$("msg").textContent="";S=[];
+  if(!all.length){$("msg").textContent="Enter service numbers first.";render();return}
+  const ns=Math.max(1,Math.min(100,parseInt($("nsh").value)||1)),seen=new Set(),plan=datePlan(ns);
+  for(let i=0;i<ns;i++){
+    let r,key,t=0;
+    const day=()=>{do{r=makeRoster();key=JSON.stringify(r)}while(seen.has(key)&&++t<200);
+      seen.add(key);roster=r;pickFonts();return{roster:r,fm}};
+    const dt=plan[i]||[null,null],E={roster:[[],[],[],[],[]],fm:[[],[],[],[],[]]};
+    // a sheet never crosses into the next month: last odd day of the month → left side empty
+    S.push({dates:dt,days:[day(),(!$("sdon").checked||dt[1])?day():E]});
+  }
+  render();
+}
+function makeRoster(){
+  const mn=Math.max(1,Math.min(num("minr",5),all.length));
+  const done=[];
+  roster=[0,1,2,3,4].map(i=>{
+    if(i===4&&!$("mid").checked)return [];
+    const c=$("c"+i).value.trim();
+    const n=!all.length?0:c===""?rint(mn,all.length):Math.max(0,Math.min(parseInt(c)||0,all.length));
+    // try many shuffles; keep the one where nobody is on the same row as in an earlier meal
+    let best=null,bc=1e9;
+    for(let t=0;t<500&&bc>0;t++){
+      const cand=shuffle(all).slice(0,n);
+      let c=0;cand.forEach((x,k)=>{for(const prev of done)if(prev[k]===x)c++});
+      if(c<bc){bc=c;best=cand}
+    }
+    done.push(best);return best;
+  });
+  return roster;
+}
+
+const MON=["ޖަނަވަރީ","ފެބްރުއަރީ","މާރިޗު","އޭޕްރީލް","މެއި","ޖޫން","ޖުލައި","އޮގަސްޓު","ސެޕްޓެމްބަރު","އޮކްޓޫބަރު","ނޮވެމްބަރު","ޑިސެމްބަރު"];
+function dayAt(i){const v=$("sd").value.split("-").map(Number);const d=v.length===3?new Date(v[0],v[1]-1,v[2]):new Date();d.setDate(d.getDate()+i);return d}
+function datePlan(ns){
+  const v=$("sd").value.split("-").map(Number);let d=v.length===3?new Date(v[0],v[1]-1,v[2]):new Date();const out=[];
+  for(let i=0;i<ns;i++){
+    const n=new Date(d);n.setDate(d.getDate()+1);
+    if(n.getMonth()===d.getMonth()){out.push([d,n]);d=new Date(n);d.setDate(n.getDate()+1)}
+    else{out.push([d,null]);d=n}
+  }
+  return out;
+}
+function sheetHTML(days,p,si,dates){
+  const on=$("sdon").checked&&dates,d1=on&&dates[0],d2=on&&dates[1];
+  const off=p*PER,dl=d=>d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():'&nbsp;';
+  const v=(D,m,k)=>{const x=D.roster[m][off+k];return x?'<span style="font-family:'+D.fm[m][off+k]+',Arial;font-size:var(--fs'+(FONTS.indexOf(D.fm[m][off+k])+1)+',14px)">'+esc(x)+"</span>":""};
+  const LR=[3,2,1,0,4]; // left→right in each day: Dinner, Evening, Lunch, Breakfast, Midnight (reads right→left)
+  let h='<table><colgroup><col style="width:5%">'+'<col style="width:9.5%">'.repeat(10)+'</colgroup>'+
+   '<tr class="title"><td colspan="11">'+esc($("title").value.trim())+(d1?' '+MON[d1.getMonth()]+' '+d1.getFullYear():'')+'</td></tr>'+
+   '<tr class="day"><td class="gl gr"></td><td colspan="5" class="gr">'+dl(d2)+'</td><td colspan="5" class="gr">'+dl(d1)+'</td></tr>'+
+   '<tr class="hdr"><th class="gl gr" style="font-family:Arial">#</th>';
+  for(const dd of [0,1])for(const m of LR)h+='<th'+(m===4?' class="gr"':'')+'>'+esc($("h"+m).value)+'</th>';
+  h+='</tr>';
+  for(let r=0;r<ROWS;r++){
+    h+='<tr><td class="no gl">'+(off+r+1)+'</td>';
+    for(const D of [days[1],days[0]])for(const m of LR)h+='<td class="n'+(m===4?' gr':'')+'">'+v(D,m,r)+'</td>';
+    h+='</tr>';
+  }
+  const ft=id=>{const t=$(id).value,i=t.indexOf(":");return i<0?esc(t):esc(t.slice(0,i+1))+'<br>'+esc(t.slice(i+1).trim())};
+  return h+'</table><div class="foot"><div>'+ft("fr")+'<div class="sig">ސޮއި</div></div><div>'+ft("fl")+'<div class="sig">ސޮއި</div></div></div>';
+}
+
+function render(){
+  const E={roster:[[],[],[],[],[]],fm:[[],[],[],[],[]]};
+  const pages=Math.max(1,Math.ceil(all.length/PER)),list=S.length?S:[{days:[E,E]}];
+  let h="";
+  list.forEach((x,si)=>{for(let p=0;p<pages;p++)h+='<div class="holder"><div class="sheet">'+sheetHTML(x.days,p,si,x.dates||(S.length?null:datePlan(1)[0]))+'</div></div>'});
+  $("pages").innerHTML=h;
+  fit();
+}
+function fit(){
+  document.querySelectorAll(".holder").forEach(h=>{
+    const s=h.firstChild,k=h.clientWidth/794;
+    s.style.transform="scale("+k+")";h.style.height=(1123*k)+"px";
+  });
+}
+const ro=new ResizeObserver(fit);ro.observe($("pages"));
+
+async function downloadPDF(){
+  if(!all.length)generate();if(!all.length)return;
+  if(!window.html2canvas||!window.jspdf){$("msg").textContent="PDF tools didn't load — check internet, or use Print.";return}
+  const b=$("pdf");b.disabled=true;b.textContent="Making PDF…";
+  try{
+    await document.fonts.ready;
+    const {jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"});
+    const sheets=[...document.querySelectorAll(".sheet")];
+    for(let i=0;i<sheets.length;i++){
+      b.textContent="Making PDF "+(i+1)+"/"+sheets.length+"…";
+      const s=sheets[i],t=s.style.transform;s.style.transform="none";
+      const c=await html2canvas(s,{scale:3,backgroundColor:"#fff",width:794,height:1123,windowWidth:794});
+      s.style.transform=t;
+      if(i)d.addPage();
+      d.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297);
+    }
+    d.save("Meal Roster 2 Days.pdf");
+  }catch(e){$("msg").textContent="Could not make PDF: "+e.message+" — try Print."}
+  b.disabled=false;b.textContent="Download PDF";
+}
+
+const newHdr=store.get("hv")!=="8";store.set("hv","8");
+FIELDS.forEach(id=>{const v=store.get(id);if(v!=null&&!(newHdr&&/^(h\d|title|fr|fl)$/.test(id)))$(id).value=v;if(newHdr&&/^(h\d|title|fr|fl)$/.test(id))store.set(id,$(id).value);
+  $(id).addEventListener("input",()=>{store.set(id,$(id).value);if(id==="nums")upCount();else if(/^[ch]\d|minr/.test(id)===false||/^h/.test(id))render()})});
+$("nums").addEventListener("beforeinput",e=>{if(e.data&&/[^\d\s,]/.test(e.data))e.preventDefault()});
+$("nums").addEventListener("input",()=>{const t=$("nums"),v=t.value.replace(/[ ,;\t]+/g,"\n").replace(/[^\d\n]/g,"");if(v!==t.value){const p=t.selectionStart;t.value=v;t.setSelectionRange(p,p)}upCount()});
+function upCount(){$("count").textContent=staff().length+" staff"+(staff().length>PER?" ("+Math.ceil(staff().length/PER)+" pages)":"")}
+{const m=store.get("mid");$("mid").checked=m==="1";$("mid").onchange=()=>{store.set("mid",$("mid").checked?"1":"0");generate()}}
+try{localStorage.removeItem("mr2_nums")}catch(e){}
+$("clr").onclick=()=>{$("nums").value="";all=[];S=[];$("msg").textContent="";upCount();render();$("nums").focus()};
+["f1","f2","f3"].forEach(id=>{const v=store.get(id);if(v!=null)$(id).checked=v==="1";$(id).onchange=()=>{store.set(id,$(id).checked?"1":"0");repickAll();render()}});
+$("pages").style.cssText+=";--fs1:22px;--fs2:18px;--fs3:18px";
+{const d=new Date();$("sd").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("sd").onchange=()=>S.length?generate():render();
+ const on=store.get("sdon");if(on!=null)$("sdon").checked=on==="1";const sy=()=>{$("sdbox").hidden=!$("sdon").checked};sy();
+ $("sdon").onchange=()=>{store.set("sdon",$("sdon").checked?"1":"0");sy();S.length?generate():render()}}
+$("gen").onclick=generate;$("pdf").onclick=downloadPDF;
+Promise.all([document.fonts.load('14px laal','0123').catch(()=>[]),document.fonts.load('14px afaruma','ހ').catch(()=>[])]).then(([a,b])=>{$("fontinfo").textContent=[a.length?"Laal loaded":"Laal-Regular.ttf missing",b.length?"A_Faruma loaded":"A_Faruma.ttf missing"].join(" · ");render()});
+upCount();render();
+}
+</script>
+</body>
+</html>
